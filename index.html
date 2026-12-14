@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GODMODE — Village Destruction Sandbox</title>
+<style>
+:root{--bg:#0b1016;--panel:#121c27;--line:#29394a;--gold:#f0bd63;--muted:#9eafbf;--cyan:#78d9e8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:#e9f0f5;font:14px/1.4 Inter,ui-sans-serif,system-ui,Segoe UI,Arial}
+#game{display:block;width:100vw;height:100vh;background:#91b8c1;cursor:crosshair}
+.hud{position:fixed;z-index:3;pointer-events:none}.panel{background:linear-gradient(145deg,rgba(18,28,39,.96),rgba(9,15,23,.94));border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 35px #0005;pointer-events:auto;backdrop-filter:blur(8px)}
+#top{top:14px;left:14px;right:14px;display:flex;align-items:center;justify-content:space-between;padding:10px 14px;gap:12px}
+.brand{font-weight:900;letter-spacing:.18em;color:var(--gold);font-size:15px}.sub{font-size:10px;color:var(--muted);letter-spacing:.14em}
+.stats{display:flex;gap:18px;color:#c5d3df;font-size:12px}.stats b{color:white;font-variant-numeric:tabular-nums}
+#tools{left:14px;top:84px;width:174px;padding:10px}.sect{font-size:10px;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;margin:4px 6px 9px}
+.tool{width:100%;display:flex;align-items:center;gap:9px;padding:9px 10px;margin:3px 0;background:#182635;border:1px solid transparent;border-radius:8px;color:#dce7ee;text-align:left;cursor:pointer}
+.tool:hover{background:#203448;border-color:#466174}.tool.active{background:#3b3020;border-color:#b88d4b;color:#ffe0a0}.tool .ico{font-size:17px;width:22px;text-align:center}.key{margin-left:auto;color:#8194a4;font-size:10px}
+#right{right:14px;top:84px;width:196px;padding:12px}.control{margin:10px 3px}.control label{display:flex;justify-content:space-between;color:#b8c7d3;font-size:11px;margin-bottom:6px}.control input{width:100%;accent-color:var(--gold)}
+.btnrow{display:flex;gap:6px;margin-top:10px}.smallbtn{flex:1;border:1px solid var(--line);background:#1b2a38;color:#dce7ee;border-radius:7px;padding:8px 5px;cursor:pointer}.smallbtn:hover{border-color:var(--cyan)}
+#bottom{left:50%;bottom:14px;transform:translateX(-50%);padding:9px 14px;display:flex;gap:14px;align-items:center;white-space:nowrap;color:#aebdca;font-size:11px}
+#toast{position:fixed;z-index:5;top:75px;left:50%;transform:translateX(-50%);background:#172636;border:1px solid #42576a;padding:9px 16px;border-radius:20px;color:#e9f4fa;opacity:0;transition:opacity .2s;pointer-events:none}
+#start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 45%,#213b4a99,#080d14ed 70%)}
+.startcard{width:min(560px,92vw);padding:30px;border:1px solid #4a5b68;border-radius:20px;background:linear-gradient(145deg,#1b2a38,#0b121a);box-shadow:0 30px 100px #0009;text-align:center}
+.startcard h1{font-size:clamp(38px,8vw,66px);line-height:1;margin:0;color:var(--gold);letter-spacing:.12em}.startcard p{color:#b4c4d0;max-width:430px;margin:18px auto 24px}.primary{background:linear-gradient(135deg,#f1c16c,#b77c35);color:#1a1a18;border:0;border-radius:9px;padding:13px 28px;font-weight:900;letter-spacing:.08em;cursor:pointer}.starttips{font-size:11px;color:#8194a4;margin-top:16px}
+#mobile{display:none}
+@media(max-width:760px){#tools{top:auto;bottom:65px;left:8px;width:145px;max-height:46vh;overflow:auto}#right{top:auto;bottom:65px;right:8px;width:150px}#top{left:8px;right:8px;top:8px}.stats{gap:7px;font-size:10px}.brand{font-size:12px}#bottom{bottom:7px;max-width:96vw;overflow:auto}.tool{padding:7px;font-size:11px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="GODMODE village destruction game"></canvas>
+<div id="top" class="hud panel">
+  <div><div class="brand">GODMODE <span style="color:#e9f0f5">/</span> VILLAGE</div><div class="sub">PHYSICS DESTRUCTION SANDBOX</div></div>
+  <div class="stats"><span>VILLAGERS <b id="npcCount">12</b></span><span>DEBRIS <b id="debrisCount">0</b></span><span>RUIN <b id="ruinCount">0%</b></span></div>
+  <button class="smallbtn" id="pauseBtn" style="max-width:74px">Ⅱ PAUSE</button>
+</div>
+<aside id="tools" class="hud panel">
+  <div class="sect">Divine powers</div>
+  <button class="tool active" data-tool="lightning"><span class="ico">ϟ</span>Lightning <span class="key">1</span></button>
+  <button class="tool" data-tool="meteor"><span class="ico">☄</span>Meteor <span class="key">2</span></button>
+  <button class="tool" data-tool="shockwave"><span class="ico">◉</span>Shockwave <span class="key">3</span></button>
+  <button class="tool" data-tool="grab"><span class="ico">✥</span>Telekinesis <span class="key">4</span></button>
+  <button class="tool" data-tool="fire"><span class="ico">♨</span>Fire <span class="key">5</span></button>
+  <button class="tool" data-tool="quake"><span class="ico">⌁</span>Earthquake <span class="key">6</span></button>
+  <div class="sect" style="margin-top:15px">World tools</div>
+  <button class="tool" data-tool="spawn"><span class="ico">♟</span>Spawn villager <span class="key">7</span></button>
+  <button class="tool" data-tool="repair"><span class="ico">✚</span>Restore <span class="key">8</span></button>
+</aside>
+<aside id="right" class="hud panel">
+  <div class="sect">Power controls</div>
+  <div class="control"><label>Impact strength <b id="powerVal">75%</b></label><input id="power" type="range" min="20" max="150" value="75"></div>
+  <div class="control"><label>Simulation speed <b id="speedVal">1.0×</b></label><input id="speed" type="range" min="0" max="20" value="10"></div>
+  <div class="btnrow"><button class="smallbtn" id="resetBtn">↻ Reset</button><button class="smallbtn" id="spawnBtn">+ Villager</button></div>
+  <div style="font-size:10px;color:#8296a7;margin:12px 3px 2px;line-height:1.5">Click to use a power. Telekinesis: click an object, move mouse, click again to throw.</div>
+</aside>
+<div id="bottom" class="hud panel">LMB use power <span>•</span> WASD / arrows pan <span>•</span> Mouse wheel zoom <span>•</span> Space pause <span>•</span> R reset</div>
+<div id="toast"></div>
+<div id="start"><div class="startcard"><div class="sub">A SMALL WORLD. INFINITE CONSEQUENCES.</div><h1>GODMODE</h1><p>Take control of a quiet medieval village. Bend physics, summon disasters, scatter structures, and watch the villagers react to a world that no longer obeys them.</p><button class="primary" id="playBtn">ENTER THE WORLD</button><div class="starttips">2D SIDE-VIEW • DESTRUCTIBLE STRUCTURES • LIVING NPC SIMULATION</div></div></div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,DPR=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const ui={npc:document.getElementById('npcCount'),debris:document.getElementById('debrisCount'),ruin:document.getElementById('ruinCount'),toast:document.getElementById('toast')};
+let world,tool='lightning',power=.75,speed=1,paused=false,started=false,cam={x:0,y:0,z:1},mouse={x:0,y:0,wx:0,wy:0,down:false},grabbed=null,shake=0,particles=[],bolts=[],fireZones=[],time=0,damageTotal=0;
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+function toast(s){ui.toast.textContent=s;ui.toast.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>ui.toast.style.opacity=0,1500)}
+function screenToWorld(x,y){return{x:(x-W/2)/cam.z+cam.x,y:(y-H/2)/cam.z+cam.y}}
+function worldToScreen(x,y){return{x:(x-cam.x)*cam.z+W/2,y:(y-cam.y)*cam.z+H/2}}
+function body(x,y,w,h,kind='wood',opts={}){return{x,y,px:x,py:y,w,h,vx:0,vy:0,kind,hp:opts.hp||100,maxHp:opts.hp||100,static:!!opts.static,rot:0,vr:0,broken:false,burning:0,weight:opts.weight||1,color:opts.color||null}}
+function makeNpc(x,y){let n={x,y,vx:rand(-.4,.4),vy:0,dir:Math.random()<.5?-1:1,state:'wander',fear:0,health:100,alive:true,parts:[],cool:rand(0,2),name:['Mara','Tomas','Elin','Bram','Ada','Oren','Lina','Perrin'][Math.floor(rand(0,8))]};const p=(name,ox,oy,r)=>({name,x:x+ox,y:y+oy,px:x+ox,py:y+oy,vx:0,vy:0,r,detached:false,hp:35});n.parts=[p('head',0,-27,7),p('torso',0,-10,8),p('armL',-11,-11,4),p('armR',11,-11,4),p('legL',-5,9,5),p('legR',5,9,5)];return n}
+function reset(){world={ground:560,objects:[],npcs:[],initialStructure:0,score:0};particles=[];bolts=[];fireZones=[];damageTotal=0;shake=0;grabbed=null;
+ // distant scenery
+ for(let i=0;i<12;i++){let x=150+i*245;world.objects.push(body(x,500,rand(34,65),rand(35,85),'tree',{hp:65,color:'#426d4b'}))}
+ // buildings built from independent physics blocks
+ const house=(x,y,w,h)=>{let cols=Math.max(3,Math.floor(w/26)),rows=Math.max(2,Math.floor(h/24));for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){let b=body(x-w/2+c*w/cols+w/cols/2,y-h/2+r*h/rows+h/rows/2,w/cols-2,h/rows-2,r===0?'stone':'wood',{hp:r===0?125:65});b.house=true;world.objects.push(b)}for(let c=0;c<cols+1;c++){let b=body(x-w/2+c*w/cols,y-h-5,13,8,'roof',{hp:40,color:'#9b5540'});b.house=true;world.objects.push(b)}};
+ house(430,500,135,125);house(760,500,150,150);house(1120,500,130,112);house(1480,500,165,145);
+ // fences, carts, barrels, hay
+ for(let x=80;x<1770;x+=48){if(Math.random()<.6)world.objects.push(body(x,520,34,9,'wood',{hp:28}))}
+ for(let x of [280,940,1320,1650]){world.objects.push(body(x,510,28,30,'barrel',{hp:35}));world.objects.push(body(x+32,518,48,18,'crate',{hp:40}))}
+ for(let i=0;i<12;i++)world.npcs.push(makeNpc(rand(180,1700),495));
+ world.initialStructure=world.objects.length;cam.x=850;cam.y=300;cam.z=1;syncUI();toast('The village is peaceful. For now.')}
+function syncUI(){ui.npc.textContent=world.npcs.filter(n=>n.alive).length;ui.debris.textContent=world.objects.filter(o=>!o.static&&o.vy>1).length;let intact=world.objects.filter(o=>o.hp>o.maxHp*.5).length;ui.ruin.textContent=Math.round((1-intact/Math.max(1,world.initialStructure))*100)+'%'}
+function burst(x,y,count,color,force=4){for(let i=0;i<count;i++){let a=rand(0,Math.PI*2),s=rand(.5,force);particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.3,1),max:1,color,size:rand(2,5)})}}
+function damage(o,amount,dx=0,dy=-1){if(o.broken)return;o.hp-=amount;o.vx+=dx*amount*.018/o.weight;o.vy+=dy*amount*.018/o.weight;if(o.hp<=0){o.broken=true;damageTotal++;burst(o.x,o.y,12,o.kind==='stone'?'#b6b9b7':'#b77a4a',4);if(o.house){for(let i=0;i<2;i++)world.objects.push(body(o.x+rand(-10,10),o.y+rand(-8,8),rand(8,15),rand(8,15),'debris',{hp:18}))}}}
+function blast(x,y,r,force,kind='blast'){shake=Math.max(shake,Math.min(18,force*1.8));for(const o of world.objects){if(o.broken)continue;let dx=o.x-x,dy=o.y-y,d=Math.hypot(dx,dy);if(d<r+Math.max(o.w,o.h)/2){let f=(1-d/(r+50))*force,ux=dx/(d||1),uy=dy/(d||1);o.vx+=ux*f*8/o.weight;o.vy+=uy*f*8/o.weight- f*2/o.weight;damage(o,f*.55,ux,uy);if(kind==='fire'&&o.kind!=='stone')o.burning=Math.max(o.burning,3)}}for(const n of world.npcs){if(!n.alive)continue;let d=Math.hypot(n.x-x,n.y-y);if(d<r){n.fear=1;n.vx+=(n.x-x)/(d||1)*force*.45;n.vy-=force*7;hitNpc(n,force*.9,x,y)}}burst(x,y,35,kind==='fire'?'#ff9a43':'#ffd18a',force*.7)}
+function hitNpc(n,amount,x,y){if(!n.alive)return;n.health-=amount;if(n.health<=0){n.health=0;n.alive=false;n.state='down';for(const p of n.parts){p.detached=true;p.vx=rand(-4,4);p.vy=rand(-5,-1)}burst(n.x,n.y,12,'#b85b4e',2);return}if(amount>23&&Math.random()<.45){let candidates=n.parts.filter(p=>!p.detached&&p.name!=='torso');if(candidates.length){let p=candidates[Math.floor(Math.random()*candidates.length)];p.detached=true;p.vx=rand(-5,5);p.vy=rand(-7,-2);n.fear=1}}}
+function lightning(x,y){let target=world.objects.filter(o=>!o.broken).sort((a,b)=>Math.hypot(a.x-x,a.y-y)-Math.hypot(b.x-x,b.y-y))[0];let endY=target?target.y:world.ground;let pts=[{x,y:0}];for(let i=1;i<9;i++)pts.push({x:x+rand(-22,22),y:endY*i/9});pts.push({x,y:endY});bolts.push({pts,life:.22});blast(x,endY,95,25*power);toast('DIVINE LIGHTNING')}
+function meteor(x,y){let m=body(x,y-370,30,30,'meteor',{hp:999});m.vy=2;m.meteor=true;world.objects.push(m);toast('METEOR SUMMONED')}
+function spawnNpc(x,y){world.npcs.push(makeNpc(x,y));toast('A villager enters the world')}
+function usePower(x,y){if(tool==='lightning')lightning(x,y);else if(tool==='meteor')meteor(x,y);else if(tool==='shockwave')blast(x,y,190,38*power);else if(tool==='fire'){fireZones.push({x,y,r:65,life:14});blast(x,y,75,13*power,'fire');toast('FLAME ZONE CREATED')}else if(tool==='quake'){shake=22;for(const o of world.objects){if(!o.broken){o.vy-=rand(3,9)*power;o.vx+=rand(-5,5)*power;damage(o,rand(8,22)*power)}}for(const n of world.npcs)if(n.alive){n.vy-=rand(3,7);n.fear=1}toast('EARTHQUAKE')}else if(tool==='spawn')spawnNpc(x,y-35);else if(tool==='repair'){for(const o of world.objects){if(Math.hypot(o.x-x,o.y-y)<140){o.broken=false;o.hp=o.maxHp;o.vx=o.vy=0;o.burning=0}}for(const n of world.npcs){if(Math.hypot(n.x-x,n.y-y)<140){n.alive=true;n.health=100;n.parts.forEach(p=>p.detached=false)}}toast('WORLD RESTORED')}}
+function selectTool(t){tool=t;document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.tool===t));toast(t.toUpperCase()+' SELECTED')}
+document.querySelectorAll('.tool').forEach(b=>b.onclick=()=>selectTool(b.dataset.tool));
+document.getElementById('power').oninput=e=>{power=+e.target.value/100;document.getElementById('powerVal').textContent=e.target.value+'%'};
+document.getElementById('speed').oninput=e=>{speed=+e.target.value/10;document.getElementById('speedVal').textContent=speed.toFixed(1)+'×'};
+document.getElementById('resetBtn').onclick=reset;document.getElementById('spawnBtn').onclick=()=>spawnNpc(mouse.wx,mouse.wy);
+document.getElementById('pauseBtn').onclick=()=>{paused=!paused;document.getElementById('pauseBtn').textContent=paused?'▶ PLAY':'Ⅱ PAUSE'};
+document.getElementById('playBtn').onclick=()=>{started=true;document.getElementById('start').style.display='none';reset()};
+canvas.addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY;let p=screenToWorld(mouse.x,mouse.y);mouse.wx=p.x;mouse.wy=p.y;if(grabbed){grabbed.x=p.x;grabbed.y=p.y;grabbed.vx=grabbed.vy=0}});
+canvas.addEventListener('mousedown',e=>{if(!started)return;mouse.down=true;let p=screenToWorld(e.clientX,e.clientY);if(tool==='grab'){if(grabbed){grabbed.vx=(p.x-grabbed.x)*.24;grabbed.vy=(p.y-grabbed.y)*.24;grabbed=null;toast('OBJECT RELEASED')}else{grabbed=world.objects.filter(o=>!o.broken&&!o.static&&Math.abs(o.x-p.x)<o.w&&Math.abs(o.y-p.y)<o.h).sort((a,b)=>dist(a,p)-dist(b,p))[0]||null;if(grabbed)toast('OBJECT GRABBED');else toast('No object in reach')}}else usePower(p.x,p.y)});
+canvas.addEventListener('mouseup',()=>mouse.down=false);
+canvas.addEventListener('wheel',e=>{cam.z=clamp(cam.z*(e.deltaY<0?1.1:.9),.45,1.8)},{passive:true});
+addEventListener('keydown',e=>{if(e.code==='Space'){paused=!paused;document.getElementById('pauseBtn').textContent=paused?'▶ PLAY':'Ⅱ PAUSE'}if(e.key.toLowerCase()==='r')reset();let keys={'1':'lightning','2':'meteor','3':'shockwave','4':'grab','5':'fire','6':'quake','7':'spawn','8':'repair'};if(keys[e.key])selectTool(keys[e.key]);if(['ArrowLeft','a'].includes(e.key))cam.x-=60;if(['ArrowRight','d'].includes(e.key))cam.x+=60;if(['ArrowUp','w'].includes(e.key))cam.y-=45;if(['ArrowDown','s'].includes(e.key))cam.y+=45});
+function step(dt){time+=dt;const g=900;
+ for(const o of world.objects){if(o.broken)continue;if(o.meteor){o.vy+=g*dt*1.5;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.y>world.ground-15){o.broken=true;blast(o.x,world.ground-10,220,52*power);burst(o.x,o.y,45,'#ff9c52',9)}continue}if(o.burning>0){o.burning-=dt;if(Math.random()<dt*3)particles.push({x:o.x+rand(-o.w/2,o.w/2),y:o.y-o.h/2,vx:rand(-12,12),vy:rand(-55,-20),life:.7,max:.7,color:'#ff9a42',size:rand(3,7)});if(Math.random()<dt*.4)damage(o,3*dt)}if(!o.static){o.vy+=g*dt;o.vx*=.995;o.x+=o.vx*dt;o.y+=o.vy*dt;o.rot+=o.vr*dt;if(o.y+o.h/2>world.ground){o.y=world.ground-o.h/2;o.vy*=-.22;o.vx*=.83;o.vr*=.7;if(Math.abs(o.vy)>100)damage(o,Math.abs(o.vy)*.012)}}}
+ // light object-to-object collisions, enough to create satisfying pileups
+ for(let i=0;i<world.objects.length;i++){let a=world.objects[i];if(a.broken||a.static)continue;for(let j=i+1;j<world.objects.length;j++){let b=world.objects[j];if(b.broken)continue;let dx=b.x-a.x,dy=b.y-a.y,ox=(a.w+b.w)/2-Math.abs(dx),oy=(a.h+b.h)/2-Math.abs(dy);if(ox>0&&oy>0){if(ox<oy){let s=Math.sign(dx)||1;a.x-=s*ox*.5;b.x+=s*ox*.5;let v=(a.vx-b.vx)*.25;a.vx-=v;b.vx+=v}else{let s=Math.sign(dy)||1;if(a.y<b.y){a.y-=oy*.5;b.y+=oy*.5}else{a.y+=oy*.5;b.y-=oy*.5}let v=(a.vy-b.vy)*.2;a.vy-=v;b.vy+=v}}}}
+ for(const n of world.npcs){if(n.alive){n.cool-=dt;if(n.fear>0){n.fear-=dt;n.state='flee';n.vx+=n.dir*rand(-.3,.3);n.vx+= (n.x-cam.x>0?1:-1)*.5}else if(n.cool<=0){n.dir=Math.random()<.5?-1:1;n.cool=rand(1,3);n.state='wander'}n.vx=clamp(n.vx,-1.5,1.5);n.x+=n.vx*dt*45;n.vy+=g*dt;n.y+=n.vy*dt;if(n.y>world.ground-22){n.y=world.ground-22;n.vy=0}for(const p of n.parts){if(p.detached){p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>world.ground-4){p.y=world.ground-4;p.vy*=-.18;p.vx*=.75}}else{let ox=n.x+(p.name==='armL'?-10:p.name==='armR'?10:p.name==='legL'?-5:p.name==='legR'?5:0);let oy=n.y+(p.name==='head'?-27:p.name==='torso'?-10:p.name.startsWith('arm')?-11:9);p.x+=(ox-p.x)*.35;p.y+=(oy-p.y)*.35}}}else{for(const p of n.parts){p.vy+=g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;if(p.y>world.ground-3){p.y=world.ground-3;p.vy*=-.15}}}}
+ for(const f of fireZones){f.life-=dt;for(const o of world.objects)if(!o.broken&&dist(o,f)<f.r)o.burning=Math.max(o.burning,.4);for(const n of world.npcs)if(n.alive&&dist(n,f)<f.r){n.fear=1;if(Math.random()<dt*.25)hitNpc(n,2,f.x,f.y)}}fireZones=fireZones.filter(f=>f.life>0);
+ for(const p of particles){p.x+=p.vx*dt*60;p.y+=p.vy*dt*60;p.vy+=100*dt;p.life-=dt}particles=particles.filter(p=>p.life>0);
+ bolts=bolts.filter(b=>(b.life-=dt)>0);shake*=.88;
+ if(world.objects.length>750)world.objects=world.objects.filter(o=>!o.broken||Math.random()<.08);
+}
+function draw(){ctx.clearRect(0,0,W,H);let sx=(x,y)=>worldToScreen(x,y);ctx.save();if(shake>0)ctx.translate(rand(-shake,shake),rand(-shake,shake));ctx.fillStyle='#91b8c1';ctx.fillRect(0,0,W,H);
+ // sky gradient and clouds
+ let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,'#7faebc');grad.addColorStop(.7,'#c3d0b9');grad.addColorStop(1,'#d0bd91');ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#f4dba0';ctx.beginPath();ctx.arc(W*.78,105,34,0,Math.PI*2);ctx.fill();
+ for(let i=0;i<9;i++){let x=((i*260-cam.x*.18)% (W+300)+W+300)%(W+300)-100;ctx.fillStyle='#789a91';ctx.beginPath();ctx.moveTo(x,450);ctx.lineTo(x+95,300+Math.sin(i)*30);ctx.lineTo(x+190,450);ctx.fill()}
+ // ground
+ let gy=sx(0,world.ground).y;ctx.fillStyle='#79654a';ctx.fillRect(0,gy,W,H-gy);ctx.fillStyle='#627e4d';ctx.fillRect(0,gy,W,13);ctx.fillStyle='#8d7858';for(let i=0;i<90;i++){let x=(i*53-cam.x*cam.z%(W+100));ctx.fillRect((x+W+100)%(W+100),gy+18+(i%4)*14,22,2)}
+ // distant village windmill
+ for(let x of [90,1850]){let p=sx(x,world.ground-75);ctx.fillStyle='#705943';ctx.fillRect(p.x-6,p.y-75,12,75);ctx.strokeStyle='#e3d4b3';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(p.x,p.y-75);ctx.lineTo(p.x-45,p.y-125);ctx.moveTo(p.x,p.y-75);ctx.lineTo(p.x+45,p.y-125);ctx.moveTo(p.x,p.y-75);ctx.lineTo(p.x-45,p.y-25);ctx.moveTo(p.x,p.y-75);ctx.lineTo(p.x+45,p.y-25);ctx.stroke()}
+ // objects
+ for(const o of world.objects){if(o.broken)continue;let p=sx(o.x,o.y);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(o.rot);let w=o.w*cam.z,h=o.h*cam.z;
+ if(o.kind==='tree'){ctx.fillStyle='#6d5038';ctx.fillRect(-w*.1,-h*.2,w*.2,h*.7);ctx.fillStyle=o.color;ctx.beginPath();ctx.arc(0,-h*.45,w*.55,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(-w*.3,-h*.25,w*.4,0,Math.PI*2);ctx.fill()}
+ else if(o.kind==='meteor'){ctx.fillStyle='#ff6c37';ctx.beginPath();ctx.arc(0,0,w*.6,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffd28a';ctx.beginPath();ctx.arc(-w*.15,-h*.1,w*.24,0,Math.PI*2);ctx.fill()}
+ else{ctx.fillStyle=o.burning?'#ed7b36':(o.color||({wood:'#986b45',stone:'#9b9d96',roof:'#9b5540',barrel:'#9d593e',crate:'#b58b54',debris:'#a77c50'}[o.kind]||'#9b7650'));ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeStyle='#392f29';ctx.lineWidth=1;ctx.strokeRect(-w/2,-h/2,w,h);if(o.kind==='wood'){ctx.strokeStyle='#d2a06b';ctx.beginPath();ctx.moveTo(-w/2+3,0);ctx.lineTo(w/2-3,0);ctx.stroke()}}
+ if(o.hp<o.maxHp*.55){ctx.strokeStyle='#443b32';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-w*.25,-h*.3);ctx.lineTo(w*.2,h*.3);ctx.moveTo(w*.25,-h*.3);ctx.lineTo(-w*.1,h*.1);ctx.stroke()}
+ ctx.restore()}
+ // fire zones
+ for(const f of fireZones){let p=sx(f.x,f.y),r=f.r*cam.z;let g=ctx.createRadialGradient(p.x,p.y,2,p.x,p.y,r);g.addColorStop(0,'#ffb04b88');g.addColorStop(1,'#f04b1b00');ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill()}
+ // NPCs, simplified articulated ragdolls
+ for(const n of world.npcs){for(const p of n.parts){let q=sx(p.x,p.y);if(p.detached){ctx.fillStyle=p.name==='head'?'#d9aa85':'#536b83';ctx.beginPath();ctx.arc(q.x,q.y,Math.max(2,p.r*cam.z),0,Math.PI*2);ctx.fill();continue}if(!n.alive)continue}
+ if(n.alive){let head=sx(n.x,n.y-27),torso=sx(n.x,n.y-10);ctx.strokeStyle='#354653';ctx.lineWidth=5*cam.z;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(torso.x,torso.y);ctx.lineTo(sx(n.x-5,n.y+10).x,sx(n.x-5,n.y+10).y);ctx.moveTo(torso.x,torso.y);ctx.lineTo(sx(n.x+5,n.y+10).x,sx(n.x+5,n.y+10).y);ctx.moveTo(torso.x,torso.y);ctx.lineTo(sx(n.x-11,n.y-10).x,sx(n.x-11,n.y-10).y);ctx.moveTo(torso.x,torso.y);ctx.lineTo(sx(n.x+11,n.y-10).x,sx(n.x+11,n.y-10).y);ctx.stroke();ctx.fillStyle=n.fear>0?'#b7c3cf':'#d5b18a';ctx.beginPath();ctx.arc(head.x,head.y,7*cam.z,0,Math.PI*2);ctx.fill();ctx.fillStyle='#526d83';ctx.fillRect(torso.x-5*cam.z,torso.y-8*cam.z,10*cam.z,17*cam.z);if(n.fear>0){ctx.fillStyle='#fff1c7';ctx.font=`${10*cam.z}px sans-serif`;ctx.fillText('!',head.x-2,head.y-12)}}}
+ // particles and lightning
+ for(const p of particles){let q=sx(p.x,p.y);ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(q.x,q.y,p.size*cam.z,0,Math.PI*2);ctx.fill()}ctx.globalAlpha=1;
+ for(const b of bolts){ctx.strokeStyle='#d8f8ff';ctx.lineWidth=3;ctx.shadowColor='#9beeff';ctx.shadowBlur=18;ctx.beginPath();b.pts.forEach((p,i)=>{let q=sx(p.x,p.y);i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y)});ctx.stroke();ctx.shadowBlur=0}
+ if(grabbed){let p=sx(grabbed.x,grabbed.y);ctx.strokeStyle='#bcefff';ctx.setLineDash([5,5]);ctx.strokeRect(p.x-grabbed.w*cam.z/2,p.y-grabbed.h*cam.z/2,grabbed.w*cam.z,grabbed.h*cam.z);ctx.setLineDash([])}
+ ctx.restore();
+ // crosshair
+ ctx.strokeStyle='#fff9';ctx.lineWidth=1;ctx.beginPath();ctx.arc(mouse.x,mouse.y,8,0,Math.PI*2);ctx.moveTo(mouse.x-13,mouse.y);ctx.lineTo(mouse.x-5,mouse.y);ctx.moveTo(mouse.x+5,mouse.y);ctx.lineTo(mouse.x+13,mouse.y);ctx.moveTo(mouse.x,mouse.y-13);ctx.lineTo(mouse.x,mouse.y-5);ctx.moveTo(mouse.x,mouse.y+5);ctx.lineTo(mouse.x,mouse.y+13);ctx.stroke();
+}
+let last=performance.now(),uiTimer=0;function loop(now){let dt=Math.min(.033,(now-last)/1000);last=now;if(started&&!paused){let scaled=dt*speed;let steps=Math.max(1,Math.ceil(scaled/.012));for(let i=0;i<steps;i++)step(scaled/steps)}draw();uiTimer+=dt;if(uiTimer>.3){syncUI();uiTimer=0}requestAnimationFrame(loop)}requestAnimationFrame(loop);
+reset();
+})();
+</script>
+</body></html>
